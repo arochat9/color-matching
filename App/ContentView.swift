@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var dropCount = 0
     @State private var showLibrary = false
     @State private var showPalette = false
+    @State private var showPhoto = false
     @AppStorage("showWarnings") private var showWarnings = true
     @Environment(\.theme) private var theme
 
@@ -52,6 +53,13 @@ struct ContentView: View {
                     ScoreBadge(score: model.lifetimeScore)
                         .fixedSize()
                     Button {
+                        showPhoto = true
+                    } label: {
+                        Image(systemName: "camera.fill")
+                            .font(.title3)
+                    }
+                    .accessibilityLabel("Match a color from a photo")
+                    Button {
                         showLibrary = true
                     } label: {
                         Image(systemName: "swatchpalette.fill")
@@ -67,6 +75,14 @@ struct ContentView: View {
                     withAnimation(.spring(duration: 0.5, bounce: 0.3)) { model.practice(color) }
                 }
                 .background(theme.canvas.ignoresSafeArea())
+            }
+            .sheet(isPresented: $showPhoto) {
+                PhotoMatchView(demoImage: Self.demoPhoto) { color in
+                    withAnimation(.spring(duration: 0.5, bounce: 0.3)) { model.practice(photoColor: color) }
+                }
+                .themed(theme)
+                .presentationBackground(theme.canvas)
+                .presentationDetents([.large])
             }
             .sheet(isPresented: $showPalette) {
                 PaletteView(model: model)
@@ -94,7 +110,8 @@ struct ContentView: View {
     private var goalNotes: some View {
         VStack(alignment: .leading, spacing: 10) {
             if model.isPractice {
-                Label("Practice · no star", systemImage: "graduationcap.fill")
+                Label(model.isFromPhoto ? "From your photo · no star" : "Practice · no star",
+                      systemImage: model.isFromPhoto ? "camera.fill" : "graduationcap.fill")
                     .badgeStyle(theme.info)
             }
             if showWarnings, model.goalIsOutOfReach {
@@ -196,10 +213,16 @@ struct ContentView: View {
         }
     }
 
-    /// `-demo library|paints` open those screens. `-demo drops` (used by CI): drip the goal's own recipe in, one drop at a time, then submit.
+    /// `-demo photo` opens the photo picker on a built-in sample picture (the simulator has no camera).
+    private static var demoPhoto: UIImage? {
+        UserDefaults.standard.string(forKey: "demo") == "photo" ? PhotoMatchView.samplePhoto() : nil
+    }
+
+    /// `-demo library|paints|photo` open those screens. `-demo drops` (used by CI): drip the goal's own recipe in, one drop at a time, then submit.
     private func playDemoDropsIfRequested() async {
         if UserDefaults.standard.string(forKey: "demo") == "library" { showLibrary = true }
         if UserDefaults.standard.string(forKey: "demo") == "paints" { showPalette = true }
+        if UserDefaults.standard.string(forKey: "demo") == "photo" { showPhoto = true }
         guard UserDefaults.standard.string(forKey: "demo") == "drops",
               let recipe = model.challenge.sourceRecipe else { return }
         try? await Task.sleep(for: .seconds(1))

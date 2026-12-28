@@ -62,6 +62,7 @@ jobs:
           shoot 7-no-return -demo noreturn -seed 3
           shoot 8-cant-mix -demo neon -seed 1
           shoot 9-your-paints -demo paints -seed 1
+          shoot 9b-photo -demo photo -seed 1
           shoot 9a-theory-fit -demo theory-fit -seed 2
           shoot 10-theory-fit-answered -demo theory-fit-answered -seed 2
           shoot 11-theory-hue -demo theory-hue -seed 4

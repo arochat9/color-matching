@@ -67,6 +67,8 @@ final class GameModel: ObservableObject {
     @Published private(set) var roundScored = false
     /// True while mixing a color picked from the library. Practice rounds never earn a star.
     @Published private(set) var isPractice = false
+    /// True while mixing a color picked off a photo (also a practice round).
+    @Published private(set) var isFromPhoto = false
     /// How far (ΔE) the goal is from anything the palette can mix; large means it can't be matched.
     @Published private(set) var goalReach: Double = 0
 
@@ -329,6 +331,7 @@ final class GameModel: ObservableObject {
         goalReach = 0
         roundScored = false
         isPractice = false
+        isFromPhoto = false
         goalIsPinned = false
         challenge = GameModel.makeChallenge(palette: palette, pool: goalPool, rng: &rng)
     }
@@ -377,7 +380,19 @@ final class GameModel: ObservableObject {
         goalReach = 0
         roundScored = false
         isPractice = true
+        isFromPhoto = false
         challenge = Challenge(target: color.color, name: color.name)
+    }
+
+    /// Mix a color picked off a photo. Named after the nearest painter's color, and practice like the library.
+    func practice(photoColor color: SRGB) {
+        result = nil
+        parts = [:]
+        goalReach = 0
+        roundScored = false
+        isPractice = true
+        isFromPhoto = true
+        challenge = Challenge(target: color)
     }
 }
 
