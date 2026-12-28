@@ -137,7 +137,7 @@ struct HowToPlayView: View {
                 ("target", "Look at the goal", "Each round gives you a goal color, usually a named paint color like Burnt Sienna."),
                 ("plus.circle.fill", "Add paint", "Tap + on a tube to add one part. Your mix updates as you go. Paint can't come back out, so add a little at a time."),
                 ("paintbrush.pointed.fill", "Submit", "See how close you got, tips on what's off, and the fewest paints and ratio that make the goal."),
-                ("star.fill", "Earn stars", "90% or better earns a star. The swatch button opens the color library, where you can practice any named color."),
+                ("star.fill", "Earn stars", "90% or better earns a star. The swatch button opens the color library, where you can practice any named color. The camera button lets you pick a color off a photo."),
             ]
         case .theory:
             return [
